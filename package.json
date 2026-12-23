@@ -1,0 +1,1 @@
+{ "name": "escape-hunt-maker", "private": true, "type": "module", "scripts": { "start": "python3 tools/serve.py", "test": "node tools/test/run.mjs", "demo": "node tools/build-demo.mjs" } }

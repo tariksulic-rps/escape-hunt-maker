@@ -1,0 +1,170 @@
+rules_version = '2';
+// Escape Hunt Maker: who may read and write what.
+// Paste this whole file into Firebase console > Firestore Database > Rules > Publish.
+//
+// The idea: a team's answers sit in keys/<team>, which no phone can ever read.
+// When a phone says "we solved it", these rules compare its guess with the answer on Google's server.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // Teachers: a verified Google account from the school domain, or an email you add by hand
+    // (Firestore > collection "teachers" > document id = the email in small letters).
+    function email() { return request.auth.token.get('email', '').lower(); }
+    function isTeacher() {
+      return signedIn() && request.auth.token.get('email_verified', false) == true
+        && (email().matches('.*@([a-z0-9-]+[.])*rps[.]edu[.]ba')
+            || exists(/databases/$(db)/documents/teachers/$(email())));
+    }
+
+    // ---------- designs: what teachers make ----------
+    match /designs/{id} {
+      allow read: if isTeacher() && (resource == null || resource.data.owner == request.auth.uid || resource.data.shared == true);
+      allow create: if isTeacher() && request.resource.data.owner == request.auth.uid;
+      allow update: if isTeacher() && resource.data.owner == request.auth.uid && request.resource.data.owner == request.auth.uid;
+      allow delete: if isTeacher() && resource.data.owner == request.auth.uid;
+      match /media/{m} {
+        allow read: if isTeacher();
+        allow write: if isTeacher() && get(/databases/$(db)/documents/designs/$(id)).data.owner == request.auth.uid;
+      }
+    }
+
+    // ---------- games: one run of a design ----------
+    match /hunts/{h} {
+      allow get: if signedIn();
+      allow list: if isTeacher() && resource.data.owner == request.auth.uid;
+      allow create: if isTeacher() && request.resource.data.owner == request.auth.uid;
+      allow update: if signedIn() && resource.data.owner == request.auth.uid && request.resource.data.owner == request.auth.uid;
+      allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+
+      function hunt() { return get(/databases/$(db)/documents/hunts/$(h)).data; }
+      function isHost() { return signedIn() && hunt().owner == request.auth.uid; }
+      function phone() { return /databases/$(db)/documents/hunts/$(h)/phones/$(request.auth.uid); }
+      function mine(t) { return signedIn() && exists(phone()) && get(phone()).data.t == t; }
+      function mineAfter(t) { return signedIn() && existsAfter(phone()) && getAfter(phone()).data.t == t; }
+      function team(t) { return get(/databases/$(db)/documents/hunts/$(h)/teams/$(t)).data; }
+      function teamAfter(t) { return getAfter(/databases/$(db)/documents/hunts/$(h)/teams/$(t)).data; }
+      function key(t) { return get(/databases/$(db)/documents/hunts/$(h)/keys/$(t)).data; }
+      function lastTry(t) { return get(/databases/$(db)/documents/hunts/$(h)/tries/$(t)).data; }
+      // the game is running and this team still has time
+      function playing(tm) {
+        let g = hunt();
+        return g.status == 'live' && (g.endAt == null || request.time < g.endAt)
+          && (g.clock != 'own' || g.limitMin == 0 || request.time < tm.start + duration.value(g.limitMin, 'm'));
+      }
+
+      // the leaderboard: everybody may see names and progress, never answers
+      match /teams/{t} {
+        allow read: if signedIn();
+        allow create, delete: if isHost();
+        allow update: if isHost() || claims(t) || solves(t) || opens(t) || asksHint(t);
+
+        function changes() { return request.resource.data.diff(resource.data).affectedKeys(); }
+        function claims(t) {
+          return signedIn() && changes().hasOnly(['name', 'start', 'last']) && resource.data.name == ''
+            && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 30
+            && request.resource.data.start == request.time && request.resource.data.last == request.time
+            && hunt().status in ['lobby', 'live'] && mineAfter(t);
+        }
+        function solves(t) {
+          let was = resource.data;
+          let now = request.resource.data;
+          let k = was.done;
+          let secret = key(t);
+          let guess = lastTry(t);
+          return mine(t) && playing(was) && changes().hasOnly(['done', 'open', 'last', 'fin'])
+            && k < secret.total && was.open == k && now.done == k + 1
+            && guess.k == k && guess.guess in secret.a[string(k)]
+            && now.last == request.time
+            && now.open == ((string(k + 1) in secret.g) ? k : k + 1)
+            && now.fin == ((k + 1 == secret.total) ? request.time : was.fin);
+        }
+        function opens(t) {
+          let was = resource.data;
+          return mine(t) && playing(was) && changes().hasOnly(['open'])
+            && was.open < was.done && request.resource.data.open == was.done
+            && getAfter(phone()).data.scan == key(t).g[string(was.done)];
+        }
+        function asksHint(t) {
+          let was = resource.data;
+          return mine(t) && playing(was) && changes().hasOnly(['hints'])
+            && was.open == was.done && !(was.done in was.hints)
+            && request.resource.data.hints == was.hints.concat([was.done]);
+        }
+
+        // the team's own puzzles. s = puzzle, w = way to the next QR card, h = hint, p = letter won, r = reply to a guess, c = team code
+        match /docs/{id} {
+          allow read: if isHost() || (mine(t) && canSee(resource.data));
+          allow write: if isHost();
+          function canSee(d) {
+            return d.kind == 'c'
+              || (d.kind == 's' && team(t).open >= d.k && hunt().status != 'lobby')
+              || (d.kind == 'w' && team(t).done >= d.k && hunt().status != 'lobby')
+              || (d.kind == 'p' && team(t).done > d.k)
+              || (d.kind == 'h' && d.k in team(t).hints)
+              || (d.kind == 'r' && lastTry(t).k == d.k && lastTry(t).guess == d.guess);
+          }
+        }
+      }
+
+      // answers and the design: only the teacher
+      match /keys/{t} { allow read, write: if isHost(); }
+      match /private/{x} { allow read, write: if isHost(); }
+      match /media/{m} { allow read: if signedIn(); allow write: if isHost(); }
+
+      // one phone = one team. The first phone takes a free team, others need the team code.
+      match /phones/{uid} {
+        allow read: if isHost() || (signedIn() && request.auth.uid == uid);
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['t', 'code', 'scan', 'at'])
+          && ((team(request.resource.data.t).name == '' && teamAfter(request.resource.data.t).name != '')
+              || (team(request.resource.data.t).name != '' && request.resource.data.code == key(request.resource.data.t).join));
+        allow update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['scan']);
+        allow delete: if isHost() || (signedIn() && request.auth.uid == uid);
+      }
+      match /crew/{t} {
+        allow read: if isHost() || mine(t);
+        allow create, update: if isHost() || (mineAfter(t) && request.resource.data.keys().hasOnly(['members'])
+          && request.resource.data.members is list && request.resource.data.members.size() <= 10);
+        allow delete: if isHost();
+      }
+
+      // every guess goes here first. After a few wrong ones in a row the team must wait.
+      match /tries/{t} {
+        allow read: if isHost() || mine(t);
+        allow delete: if isHost();
+        allow create, update: if isHost() || (mine(t)
+          && request.resource.data.keys().hasOnly(['guess', 'k', 'n', 'at'])
+          && request.resource.data.at == request.time
+          && (isGuess(t) || isReset(t)));
+        function before() { return resource == null ? 0 : resource.data.n; }
+        function isGuess(t) {
+          let tm = team(t);
+          let g = hunt();
+          return playing(tm) && request.resource.data.guess is string && request.resource.data.guess.size() <= 80
+            && request.resource.data.k == tm.done && tm.open == tm.done
+            && request.resource.data.n == before() + 1
+            && (g.lockEvery == 0 || before() == 0 || before() % g.lockEvery != 0
+                || request.time > resource.data.at + duration.value(g.lockSec, 's'));
+        }
+        function isReset(t) { return request.resource.data.n == 0 && teamAfter(t).done == team(t).done + 1; }
+      }
+
+      match /log/{id} {
+        allow read, delete: if isHost();
+        allow create: if mineAfter(request.resource.data.t) && request.resource.data.at == request.time
+          && request.resource.data.keys().hasOnly(['t', 'what', 'k', 'text', 'at'])
+          && request.resource.data.text is string && request.resource.data.text.size() <= 120;
+      }
+      match /feedback/{t} {
+        allow read, delete: if isHost();
+        allow create: if mine(t) && team(t).fin != null
+          && request.resource.data.keys().hasOnly(['rating', 'text', 'at'])
+          && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 10
+          && request.resource.data.text is string && request.resource.data.text.size() <= 300;
+      }
+    }
+  }
+}

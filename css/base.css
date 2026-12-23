@@ -1,0 +1,36 @@
+/* Shared by every page: school colours for the tool itself, buttons, dialogs, messages. */
+:root { --teal: #0e5058; --teal2: #287079; --coral: #eb5e42; --sage: #9db5b2; --mint: #daf0ee; --mint2: #eef8f7; --ink: #515052; --red: #b3261e; --sans: Montserrat, 'Helvetica Neue', Arial, sans-serif; }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 16px/1.5 var(--sans); color: var(--ink); background: #fff; }
+h1, h2, h3, p, ol, ul, figure, fieldset, legend, pre { margin: 0; padding: 0; } fieldset { border: 0; min-width: 0; } ol, ul { list-style: none; }
+button, input, textarea, select { font: inherit; color: inherit; } button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+.ico { flex: none; vertical-align: -.25em; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .end { justify-content: flex-end; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 9px 18px; border: 2px solid var(--teal); border-radius: 4px; background: var(--teal); color: #fff; font-weight: 600; text-decoration: none; }
+.btn:hover:not(:disabled) { background: #0a3d43; } .btn:disabled { opacity: .5; cursor: default; }
+.btn.ghost { background: transparent; color: var(--teal); border-color: var(--sage); } .btn.ghost:hover:not(:disabled) { background: var(--mint2); border-color: var(--teal); }
+.btn.danger { background: var(--red); border-color: var(--red); } .btn.small { min-height: 36px; padding: 5px 12px; font-size: 14px; } .btn.big { min-height: 54px; padding: 12px 28px; font-size: 18px; }
+.dlg { border: 0; padding: 0; border-radius: 8px; width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); color: var(--ink); background: #fff; font-family: var(--sans); font-size: 16px; line-height: 1.5; }
+.dlg.wide { width: min(920px, calc(100vw - 24px)); } .dlg::backdrop { background: rgb(8 40 45 / .6); }
+.dlg-in { padding: 24px; display: grid; gap: 16px; } .dlg h2 { color: var(--teal); font-size: 22px; line-height: 1.3; }
+.dlg input, .dlg textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--sage); border-radius: 4px; background: #fff; }
+.dlg .answer { font-size: 18px; }
+.stack { display: grid; gap: 8px; } .helpbox { background: var(--mint); color: var(--teal); padding: 14px 16px; border-radius: 4px; margin-bottom: 12px; } .stack { margin-top: 14px; }
+.toasts { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: grid; gap: 8px; z-index: 99; width: max-content; max-width: calc(100vw - 24px); }
+.toast { background: var(--teal); color: #fff; padding: 12px 18px; border-radius: 4px; font: 600 15px/1.4 var(--sans); } .toast.bad { background: var(--red); }
+.scanner { position: relative; aspect-ratio: 1; overflow: hidden; background: #000; border-radius: 4px; } .scanner video { width: 100%; height: 100%; object-fit: cover; } .aim { position: absolute; inset: 18%; border: 4px solid #fff; border-radius: 12px; }
+.confetti { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
+
+/* A "world" is anything that wears a hunt's theme. */
+.world { --r: 8px; background-color: var(--bg); color: var(--text); font-family: var(--fb); font-variant-numeric: lining-nums; }
+.world h1, .world h2 { font-family: var(--fd); }
+.world[data-pattern=scan] { --r: 3px; background-image: repeating-linear-gradient(0deg, rgb(255 255 255 / .022) 0 2px, transparent 2px 5px); }
+.world[data-pattern=stars] { --r: 20px; background-image: radial-gradient(rgb(255 255 255 / .3) 1px, transparent 1.6px), radial-gradient(rgb(255 200 87 / .35) 1px, transparent 1.6px); background-size: 97px 113px, 173px 151px; background-position: 12px 30px, 70px 90px; }
+.world[data-pattern=hammer] { --r: 6px; background-image: radial-gradient(circle at 50% 40%, rgb(255 255 255 / .05) 0 35%, transparent 60%); background-size: 26px 26px; }
+.world[data-pattern=hazard] { --r: 0px; }
+.world[data-pattern=ruled] { --r: 2px; background-image: linear-gradient(rgb(27 38 80 / .1) 1px, transparent 1px); background-size: 100% 28px; }
+.world[data-pattern=dunes] { --r: 10px; background-image: radial-gradient(120% 60px at 50% 100%, rgb(0 0 0 / .13) 98%, transparent), linear-gradient(transparent 70%, rgb(255 138 76 / .12)); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
