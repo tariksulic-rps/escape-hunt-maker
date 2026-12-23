@@ -3,18 +3,20 @@ import { icon } from '../ui/icons.js';
 import { dress, contrast } from '../ui/world.js';
 import { drawBlocks, answerBox } from '../ui/puzzle.js';
 import { swap } from '../ui/motion.js';
+import { LANGS, setLang, translator } from '../core/lang.js';
 import { THEMES, themeById, themeOf } from '../themes/index.js';
 import { PUZZLES, GROUPS, puzzleById } from '../puzzles/index.js';
-import { problems, newStop, stopName } from '../core/design.js';
+import { problems, newStop, stopName, upgrade, estimate } from '../core/design.js';
 import { buildTeam, ctxFor, sheetNote } from '../core/build.js';
 import { randomCode } from '../core/rng.js';
 import { clean, plural } from '../core/text.js';
 import { LIMITS } from '../config.js';
+import { shrink } from '../ui/image.js';
 import { themeCard } from './home.js';
 import { SINGLE } from '../data/index.js';
 
 export async function edit(app, main, id) {
-  const { api } = app, d = await api.getDesign(id);
+  const { api } = app, saved = await api.getDesign(id), d = saved && upgrade(saved);
   if (!d) return fill(main, h('div.empty', h('h1', 'This hunt does not exist'), h('p', 'It was deleted, or it belongs to someone else.'), h('a.btn', { href: '#/' }, 'Back to my hunts')));
   d.media ||= {}; let at = d.stops.length ? 0 : 'look', team = 0, timer = null, dirty = false, saving = Promise.resolve();
   const route = h('nav.route-list', { 'aria-label': 'Parts of the hunt' }), form = h('section.ed-form'), view = h('aside.ed-view', { 'aria-label': 'Phone preview' }), state = h('span.save', 'Saved');
@@ -58,7 +60,7 @@ export async function edit(app, main, id) {
   }
   function imageField(obj, f, onchange) {
     const src = obj[f.k] && d.media[obj[f.k]];
-    const input = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async () => { try { const mid = 'm' + randomCode(8); d.media[mid] = await shrink(input.files[0]); obj[f.k] = mid; onchange(true); } catch { toast('This picture did not open. Try a JPG or PNG.', 'bad'); } } });
+    const input = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async () => { try { const mid = 'm' + randomCode(8); d.media[mid] = await shrink(input.files[0], 1100, LIMITS.imageKB); obj[f.k] = mid; onchange(true); } catch { toast('This picture did not open. Try a JPG or PNG.', 'bad'); } } });
     return h('div.img', src ? h('img', { src, alt: 'Chosen picture' }) : null, h('button.btn.ghost.small', { type: 'button', onclick: () => input.click() }, src ? 'Change picture' : 'Choose a picture'), src && h('button.btn.ghost.small', { type: 'button', onclick: () => { delete obj[f.k]; onchange(true); } }, 'Remove'), input);
   }
 
@@ -85,42 +87,44 @@ export async function edit(app, main, id) {
     if (ok && out.value.trim()) { const t = out.value.replace(/^```\w*\s*$/gm, '').trim(); s.cfg[key] = s.cfg[key]?.trim() ? s.cfg[key].trim() + (/\n\s*\n/.test(t) ? '\n\n' : '\n') + t : t; changed(true); }
   }
   function finalForm() {
-    const f = d.final, n = d.stops.length, w = themeOf(d).words;
-    return [h('div.form-head', h('i', icon('flag', 24)), h('div', h('h2', 'Final lock'), h('p.dim', `Every puzzle gives the team one ${w.piece} with a number. At the end the letters make a word that opens the last lock.`))), warn,
+    const f = d.final, n = d.stops.length;
+    return [h('div.form-head', h('i', icon('flag', 24)), h('div', h('h2', 'Final lock'), h('p.dim', `Every puzzle gives the team one letter with a number. At the end the letters make a word that opens the last lock.`))), warn,
       field({ k: 'on', label: 'Use a final lock', type: 'toggle', redraw: true, help: 'Off = the hunt ends after the last puzzle.' }, f), f.on ? [field({ k: 'words', label: `Final words (${plural(n, 'letter')} each)`, type: 'textarea', rows: 2, placeholder: 'Leave empty and the tool chooses', help: `You have ${plural(n, 'puzzle')}, so the word needs ${plural(n, 'letter')}. Write several and teams get different ones.` }, f), qrFields(f, true)] : null];
   }
   function lookForm() {
-    const base = themeById(d.themeId), t = themeOf(d), c = t.colors;
+    const base = { words: themeOf({ ...d, words: {} }).words }, t = themeOf(d), c = t.colors;
     const color = (k, label) => h('label.color', h('input', { type: 'color', value: c[k], oninput: e => { d.colors[k] = e.target.value; preview(); drawContrast(); }, onchange: () => changed() }), h('span', label));
     const note = h('p.soft'); const drawContrast = () => { const x = themeOf(d).colors, bad = contrast(x.text, x.panel) < 4.5 ? 'The text is hard to read on the card colour.' : contrast(x.onAccent, x.accent) < 4 ? 'The text on the buttons is hard to read.' : contrast(x.text, x.bg) < 4.5 ? 'The text is hard to read on the background.' : ''; note.textContent = bad; note.hidden = !bad; };
-    drawContrast(); const W = [['intro', 'Opening story', 'textarea'], ['finish', 'Big words at the end', 'text'], ['win', 'Message to the winners', 'textarea'], ['gate', 'When the next puzzle is locked', 'text'], ['stop', 'What one puzzle is called', 'text'], ['piece', 'What teams collect', 'text']];
+    drawContrast(); const W = [['intro', 'Opening story', 'textarea'], ['finish', 'Big words at the end', 'text'], ['win', 'Message to the winners', 'textarea'], ['gate', 'When the next puzzle is locked', 'text']];
     return [h('div.form-head', h('i', icon('spark', 24)), h('div', h('h2', 'Theme and story'), h('p.dim', 'The theme changes phones, the big screen and the printed cards together.'))), warn,
-      h('div.themes', THEMES.map(x => themeCard(x, x.id === d.themeId, () => swap(() => { d.themeId = x.id; d.colors = {}; changed(true); })))), field({ k: 'subject', label: 'Subject', type: 'text', placeholder: 'Biology, 3A', max: 40 }, d),
+      h('div.themes', THEMES.map(x => themeCard(x, x.id === d.themeId, () => swap(() => { d.themeId = x.id; d.colors = {}; changed(true); })))), h('div.two', field({ k: 'subject', label: 'Subject', type: 'text', placeholder: 'Biology, 3A', max: 40 }, d), field({ k: 'lang', label: 'Language for students', type: 'select', options: LANGS, help: 'Phones, big screen and printed sheets. Write your own questions in the same language.' }, d, () => changed(true))),
       h('details', { open: Object.keys(d.colors).length > 0 }, h('summary', 'Change the colours'), h('div.colors', color('bg', 'Background'), color('panel', 'Card'), color('text', 'Text'), color('dim', 'Quiet text'), color('accent', 'Buttons'), color('onAccent', 'Text on buttons'), color('second', 'Highlight')), note, h('button.btn.ghost.small', { type: 'button', onclick: () => { d.colors = {}; changed(true); } }, 'Back to the theme colours')),
       h('details', { open: Object.keys(d.words).length > 0 }, h('summary', 'Change the story and words'), W.map(([k, label, type]) => field({ k, label, type, rows: 2, placeholder: base.words[k] }, d.words)))];
   }
   function rulesForm() {
     const s = d.settings;
-    return [h('div.form-head', h('i', icon('team', 24)), h('div', h('h2', 'Teams and rules'), h('p.dim', 'You can add teams later, even while the game is running.'))), warn,
+    return [h('div.form-head', h('i', icon('team', 24)), h('div', h('h2', 'Teams and rules'), h('p.dim', `You can add teams later, even while the game is running. Rough plan for this hunt: ${estimate(d).join(' to ')} minutes.`))), warn,
       h('div.two', field({ k: 'teams', label: 'Number of teams', type: 'number', min: 1, max: LIMITS.teams }, s), field({ k: 'teamSize', label: 'Players in a team', type: 'number', min: 1, max: 8, help: 'Three works best with one phone.' }, s)),
       h('fieldset', h('legend', 'When does the time start?'), h('div.choice', [['together', 'Everyone together', 'You press start. Best for one lesson or an evening.'], ['own', 'Each team on its own', 'The clock starts when a team joins. Best for a whole day with breaks.']].map(([v, a, b]) => h('label', { class: s.clock === v ? 'on' : '' }, h('input', { type: 'radio', name: 'clock', checked: s.clock === v, onchange: () => { s.clock = v; changed(true); } }), h('b', a), h('small', b))))),
       h('div.two', field({ k: 'limitMin', label: 'Time limit in minutes', type: 'number', min: 0, max: 600, help: '0 = no limit' }, s), field({ k: 'penalty', label: 'Minutes added for a hint', type: 'number', min: 0, max: 30 }, s)),
       h('div.two', field({ k: 'lockEvery', label: 'Wrong answers before a break', type: 'number', min: 0, max: 10, help: '0 = teams may guess without a break' }, s), field({ k: 'lockSec', label: 'Length of the break in seconds', type: 'number', min: 5, max: 300 }, s)),
-      field({ k: 'mixed', label: 'Teams start at different places', type: 'toggle', help: 'Each team gets the puzzles in a different order, so they do not queue or follow each other.' }, s), field({ k: 'paper', label: 'Key letters only on paper', type: 'toggle', help: 'The phone shows each key letter once. Teams must write it down.' }, s), field({ k: 'survey', label: 'Ask for a rating at the end', type: 'toggle', help: 'From 1 to 10, with a short comment. Only you see it.' }, s)];
+      field({ k: 'mixed', label: 'Teams start at different places', type: 'toggle', help: 'Each team gets the puzzles in a different order, so they do not queue or follow each other.' }, s), field({ k: 'paper', label: 'Key letters only on paper', type: 'toggle', help: 'The phone shows each key letter once. Teams must write it down.' }, s), field({ k: 'reward', label: 'Free hint for careful teams', type: 'toggle', help: 'Three puzzles without a wrong answer earn one free hint. It rewards thinking, not guessing.' }, s),
+      field({ k: 'on', label: 'Hide a golden card', type: 'toggle', redraw: true, help: 'One extra QR card, hidden anywhere. Every team that finds it saves some minutes.' }, d.bonus), d.bonus.on ? h('div.two', field({ k: 'place', label: 'Where will you hide it?', type: 'text', placeholder: 'Behind the plant on the second floor' }, d.bonus), field({ k: 'minutes', label: 'Minutes saved', type: 'number', min: 1, max: 15 }, d.bonus)) : null,
+      field({ k: 'survey', label: 'Ask for a rating at the end', type: 'toggle', help: 'From 1 to 10, with a short comment. Only you see it.' }, s)];
   }
 
   // ---------- right: the phone ----------
   function preview() {
-    const t = themeOf(d), w = t.words, body = h('div.p-main'), phone = dress(h('div.phone-app.mini', h('div.phone-in', h('header.p-head', h('div.p-top', h('div.p-title', at === 'look' ? d.title || 'Your hunt' : 'Team Fox'), h('div.p-clock', d.settings.limitMin ? `${d.settings.limitMin}:00` : '0:00'))), body)), t);
+    setLang(d.lang); const t = themeOf(d), w = t.words, body = h('div.p-main'), phone = dress(h('div.phone-app.mini', h('div.phone-in', h('header.p-head', h('div.p-top', h('div.p-title', at === 'look' ? d.title || 'Your hunt' : 'Team Fox'), h('div.p-clock', d.settings.limitMin ? `${d.settings.limitMin}:00` : '0:00'))), body)), t);
     let answer = '', gateWord = '';
-    if (at === 'look' || at === 'rules') fill(body, h('section.intro', h('h1', d.title || 'Your hunt'), h('p', w.intro)), h('div.card', h('h2', 'New team'), h('label.field', h('span', 'Team name'), h('input.answer', { readOnly: true, tabIndex: -1 })), h('button.btn.wide', { tabIndex: -1 }, 'Join as a new team')));
+    if (at === 'look' || at === 'rules') fill(body, h('section.intro', h('h1', d.title || 'Your hunt'), h('p', w.intro)), h('div.card', h('h2', translator(d.lang)('New team')), h('label.field', h('span', translator(d.lang)('Team name (everyone will see it)')), h('input.answer', { readOnly: true, tabIndex: -1 })), h('button.btn.wide', { tabIndex: -1 }, translator(d.lang)('Join as a new team'))));
     else {
       const s = at === 'final' ? d.final : d.stops[at];
       if (at === 'final' && !d.final.on) fill(body, h('div.card.center.end', h('h1', w.finish), h('p', w.win)));
       else {
         const hard = problems(d).some(p => p.at === at && !p.soft && !/clue|QR/.test(p.msg)); let doc = null;
-        if (!hard) try { if (at === 'final') { const others = problems(d).some(p => typeof p.at === 'number' && !p.soft && !/clue|QR/.test(p.msg)); if (!others) { const b = buildTeam(d, team, 'preview'); doc = b.docs['s' + d.stops.length]; answer = b.sheet.at(-1).answer; } } else { const p = puzzleById(s.type), m = p.make(s.cfg, ctxFor(d, s, team, 'preview')); doc = { ...m, blocks: [...m.blocks, ...sheetNote(s)], title: s.title || p.name, story: s.story }; answer = m.shown; } } catch { /* the form already says what is wrong */ }
-        fill(body, s.qr && h('div.card.gate', h('div.seal', icon('lock', 26)), h('h1', w.gate), h('p.riddle', s.riddle || 'Your clue will be here.')), doc ? h('article.card', h('h1', doc.title), doc.story && h('p.story', doc.story), drawBlocks(doc.blocks, { media: m => d.media[m] }), answerBox(doc.input, () => {}).el) : h('div.card', h('p.dim', 'Fill in the form and the puzzle appears here.')));
+        if (!hard) try { if (at === 'final') { const others = problems(d).some(p => typeof p.at === 'number' && !p.soft && !/clue|QR/.test(p.msg)); if (!others) { const b = buildTeam(d, team, 'preview'); doc = b.docs['s' + d.stops.length]; answer = b.sheet.at(-1).answer; } } else { const p = puzzleById(s.type), m = p.make(s.cfg, ctxFor(d, s, team, 'preview')); doc = { ...m, blocks: [...m.blocks, ...sheetNote(s, translator(d.lang))], title: s.title || p.name, story: s.story }; answer = m.shown; } } catch { /* the form already says what is wrong */ }
+        fill(body, s.qr && h('div.card.gate', h('div.seal', icon('lock', 26)), h('h1', w.gate), h('p.riddle', s.riddle || 'Your clue will be here.')), doc ? h('article.card', h('h1', doc.title), doc.story && h('p.story', doc.story), drawBlocks(doc.blocks, { media: m => d.media[m] }), answerBox(doc.input, () => {}, { media: m => d.media[m] }).el) : h('div.card', h('p.dim', 'Fill in the form and the puzzle appears here.')));
       }
     }
     const teamBar = answer ? h('div.ed-ans', h('p', h('b', 'Right answer: '), answer), h('button.btn.ghost.small', { onclick: () => { team = (team + 1) % 50; preview(); } }, 'See another team')) : null;
@@ -139,13 +143,4 @@ export async function edit(app, main, id) {
     try { const h1 = await api.launch(d); app.go(`#/game/${h1}`); } catch (e) { console.error(e); toast('The game was not made. Check your internet and try again.', 'bad'); } document.querySelectorAll('dialog').forEach(x => x.close?.()); await wait;
   }
   drawRoute(); drawForm(); preview(); if (!d.title) title.focus();
-}
-
-async function shrink(file) {
-  const img = await createImageBitmap(file); let side = 1100, q = .82;
-  for (;;) {
-    const k = Math.min(1, side / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); const src = c.toDataURL('image/jpeg', q);
-    if (src.length < LIMITS.imageKB * 1365 || side < 300) return src; side *= .8; q = Math.max(.6, q - .05);
-  }
 }

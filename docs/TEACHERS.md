@@ -11,10 +11,18 @@
 
 A red dot means something is missing. Click it to read what.
 
+**What makes it more fun**
+
+- **Golden card** (Teams and rules): one extra QR card, hidden anywhere. Teams that find it save some minutes.
+- **Photo mission**: the team sends a photo and you approve it on your page. Ask for things and places, not faces.
+- **Free hint for careful teams**: three puzzles without a wrong answer earn one.
+- **Language**: under Theme and story you can switch phones, big screen and printed sheets to Bosnian. Write your own questions in the same language.
+
 **Good to know**
 
 - 4 to 6 puzzles fit in one lesson. Three students with one phone is best.
 - Write several questions in one **Question** puzzle. Each team gets a different one.
+- You can paste two columns from Excel into **Question** and **Match the pairs**.
 - **Get ideas from an AI** gives you a ready request to copy. Read every answer before you use it.
 - Capital letters, spaces and č/c, š/s do not matter in answers.
 
@@ -29,9 +37,10 @@ Press **Print**. You get a checklist, the QR cards and the puzzle sheets. Keep t
 3. Teams scan the code on the screen, choose a name and a mascot.
 4. Press **Start**. All screens count 3, 2, 1. (With "Each team on its own" the clock starts when a team joins.)
 5. Watch the race on your page. **Help** shows a team's answer and can open a puzzle or mark it as solved.
-6. Press **End**. The big screen shows the winners.
+6. **Message** sends one line to every phone, for example "Come back to the classroom". **Pause** stops the clock for everybody.
+7. Press **End**. The big screen shows the winners.
 
-**Results** shows which puzzle took the longest and how many wrong answers it had. That is what to repeat next lesson.
+**Results** shows which puzzle took the longest and the most common wrong answers. That is what to repeat next lesson. There you can also print **certificates**.
 
 **Too loud?** Every phone has a sound button at the top.
 

@@ -8,9 +8,9 @@ export default {
   defaults: { words: '' },
   check: c => badWords(c.words).map(w => `"${w}" must have 3 to 12 letters.`),
   make(c, ctx) {
-    const w = ctx.rng.pick(wordPool(c.words, ctx.theme)), k = key(ctx);
-    return { blocks: [{ t: 'text', v: 'Your secret word:' }, { t: 'big', v: [...w].map(x => k[AB.indexOf(x)]).join(' ') }, { t: 'text', v: 'Find the cipher key and read it.' }],
-      answers: [w], shown: w, hint: 'Find each secret letter in the bottom row of the key. The real letter is just above it.', input: { mode: 'text' } };
+    const t = ctx.t, w = ctx.rng.pick(wordPool(c.words, ctx)), k = key(ctx);
+    return { blocks: [{ t: 'text', v: t('Your secret word:') }, { t: 'big', v: [...w].map(x => k[AB.indexOf(x)]).join(' ') }, { t: 'text', v: t('Find the cipher key and read it.') }],
+      answers: [w], shown: w, hint: t('Find each secret letter in the bottom row of the key. The real letter is just above it.'), input: { mode: 'text' } };
   },
   materials(c, ctx) { return [{ kind: 'key', title: 'Cipher key', top: AB, bottom: key(ctx), text: 'Real letter on top, secret letter below.' }]; }
 };

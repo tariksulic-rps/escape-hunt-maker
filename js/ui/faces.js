@@ -1,5 +1,6 @@
 // TEAM MASCOTS. Every team chooses one. It lives in the phone's header, runs on the big screen, and reacts:
 //   mood(el, 'happy' | 'sad' | 'sleep' | '')   To add a mascot: add one entry (48 x 48 drawing). The order matters, so add new ones at the end.
+import { t } from '../core/lang.js';
 const NS = 'http://www.w3.org/2000/svg';
 const eyes = (x1, x2, y, r = 2.6, c = '#1d1d24') => `<g class="e-open">${[x1, x2].map(x => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x + r * .35}" cy="${y - r * .35}" r="${r * .32}" fill="#fff"/>`).join('')}</g>`
   + `<g class="e-happy" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round">${[x1, x2].map(x => `<path d="M${x - 3.4} ${y + 1.4}q3.4-5 6.8 0"/>`).join('')}</g>`
@@ -25,3 +26,7 @@ export function face(n, cls = '') {
 export function mood(el, m, ms = 1500) {
   if (!el) return; clearTimeout(el._t); el.classList.remove('happy', 'sad', 'sleep'); void el.offsetWidth; if (m) el.classList.add(m); if (m && ms) el._t = setTimeout(() => el.classList.remove(m), ms);
 }
+
+// Badges a team can win. The words come from js/core/lang.js.
+const BADGE = { 'No mistakes': ['M13 25l7 7 15-16', '#2fae66'], 'No hints': ['M24 13a8 8 0 0 0-5 14v4h10v-4a8 8 0 0 0-5-14zM12 36L36 12', '#6a5acd'], 'Golden card': ['M24 11l4 8.5 9 1-6.6 6.3 1.7 9.2L24 31.5 15.9 36l1.7-9.2L11 20.5l9-1z', '#e0a100'], 'Never gave up': ['M13 30c0-9 5-14 11-18 0 5 2 7 5 9 2-1 2-3 2-5 4 5 5 9 4 14-1 5-5 8-11 8s-11-3-11-8z', '#e2562d'] };
+export function badge(name) { const w = document.createElement('span'); w.className = 'badge'; const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 48 48'); s.setAttribute('aria-hidden', 'true'); const [d, c] = BADGE[name] || BADGE['No mistakes']; s.innerHTML = `<circle cx="24" cy="24" r="22" fill="${c}"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/><path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`; w.append(s, t(name)); return w; }

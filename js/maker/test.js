@@ -4,9 +4,10 @@ import { icon } from '../ui/icons.js';
 import { localBackend } from '../data/local.js';
 import { mountPhone } from '../play/app.js';
 import { mountTv } from '../tv/app.js';
+import { upgrade } from '../core/design.js';
 
 export async function test(app, main, id) {
-  const d = await app.api.getDesign(id); if (!d) return app.go('#/');
+  const saved = await app.api.getDesign(id); if (!saved) return app.go('#/'); const d = upgrade(saved);
   const store = 'escape-hunt-test', host = localBackend({ device: 'host', store }), me = localBackend({ device: 'p' + Date.now(), store });
   for (const g of await host.listGames()) await host.deleteGame(g.id);
   const game = await host.launch({ ...d, settings: { ...d.settings, teams: Math.max(4, Math.min(d.settings.teams, 8)), lockSec: 5 } });
@@ -17,13 +18,13 @@ export async function test(app, main, id) {
   const info = async () => { const data = await host.hostData(game), slot = await me.myTeam(game); return { ...data, slot, g: await host.getGame(game) }; };
   let G = await host.getGame(game), T = [];
   const draw = async () => {
-    const x = await info(), t = T.find(q => q.slot === x.slot); if (!alive) return; const step = t && !t.fin ? x.keys[t.slot].sheet[t.done] : null, live = G.status === 'live';
-    const now = [G.status, bots, t?.done, t?.open, t?.fin, t?.name].join('|'); if (now === shown) return; shown = now;      // do not move buttons while somebody clicks them
+    const x = await info(), t = T.find(q => q.slot === x.slot); if (!alive) return; const step = t && !t.fin ? x.keys[t.slot].sheet[t.done] : null, live = G.status === 'live', photo = step && d.stops.find(s => s.id === step.stop)?.type === 'photo';
+    const now = [G.status, bots, t?.done, t?.open, t?.fin, t?.name, t?.bonus].join('|'); if (now === shown) return; shown = now;      // do not move buttons while somebody clicks them
     const again = () => app.go(`#/test/${d.id}`);
-    fill(help, h('h2', 'Helper'), !t?.name ? h('p', 'Write a team name on the phone and join, like your students will.') : G.status === 'lobby' ? h('p', 'You are in. Now be the teacher and press start.') : G.status === 'ended' ? h('p', 'This is what everybody sees at the end. Your own page also shows the results.') : t.fin ? h('p', 'You escaped. Press end to see the winners\' screen.') : step && t.open < t.done ? h('p', 'Your team must find a QR card', step.place ? h('span', ': ', h('b', step.place)) : null, '.') : step ? h('p', 'The right answer is ', h('b', step.answer), '.') : null,
+    fill(help, h('h2', 'Helper'), !t?.name ? h('p', 'Write a team name on the phone and join, like your students will.') : G.status === 'lobby' ? h('p', 'You are in. Now be the teacher and press start.') : G.status === 'ended' ? h('p', 'This is what everybody sees at the end. Your own page also shows the results.') : t.fin ? h('p', 'You escaped. Press end to see the winners\' screen.') : step && t.open < t.done ? h('p', 'Your team must find a QR card', step.place ? h('span', ': ', h('b', step.place)) : null, '.') : step ? photo ? h('p', 'Take a photo on the phone, or let me approve it for you. In a real game the photo arrives on your page.') : h('p', 'The right answer is ', h('b', step.answer), '.') : null,
       h('div.row', G.status === 'lobby' ? h('button.btn', { onclick: () => host.startGame(game) }, 'Start the game') : null, live && step && t.open < t.done ? h('button.btn', { onclick: () => ph.scan(x.keys[t.slot].g[t.done]) }, 'Scan the right card') : null,
-        live && step && t.open === t.done ? h('button.btn', { onclick: () => ph.answer(x.keys[t.slot].a[t.done][0]) }, 'Solve it for me') : null,
-        bots < 3 ? h('button.btn.ghost', { onclick: rival }, 'Add a rival team') : null, live ? h('button.btn.ghost', { onclick: () => host.updateGame(game, { status: 'ended' }) }, 'End the game') : null, h('button.btn.ghost', { onclick: again }, 'Start over')));
+        live && step && t.open === t.done ? h('button.btn', { onclick: () => (photo ? host.hostSolve(game, t.slot) : ph.answer(x.keys[t.slot].a[t.done][0])) }, photo ? 'Approve the photo' : 'Solve it for me') : null,
+        live && d.bonus.on && !t?.bonus && t?.name ? h('button.btn.ghost', { onclick: () => ph.scan(d.bonus.code) }, 'Find the golden card') : null, bots < 3 ? h('button.btn.ghost', { onclick: rival }, 'Add a rival team') : null, live ? h('button.btn.ghost', { onclick: () => host.updateGame(game, { status: 'ended' }) }, 'End the game') : null, h('button.btn.ghost', { onclick: again }, 'Start over')));
   };
   // a rival plays by itself, so you can see the race on the big screen
   async function rival() {

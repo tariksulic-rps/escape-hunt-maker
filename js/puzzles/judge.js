@@ -10,8 +10,8 @@ export default {
   check: c => (c.task?.trim() ? [] : ['Write the challenge.']),
   code: ({ fixed }) => Array.from({ length: 4 }, () => fixed.pick([...SAFE])).join(''),
   make(c, ctx) {
-    const code = this.code(ctx);
-    return { blocks: [{ t: 'text', v: c.task }, { t: 'note', v: `When you are done, call ${c.judge || 'the judge'}. If it is good, you get a code.` }], answers: [code], shown: code, input: { mode: 'text', label: 'Code from the judge' } };
+    const t = ctx.t, code = this.code(ctx);
+    return { blocks: [{ t: 'text', v: c.task }, { t: 'note', v: t('When you are done, call {j}. If it is good, you get a code.', { j: c.judge?.trim() || t('the judge') }) }], answers: [code], shown: code, input: { mode: 'text', label: t('Code from the judge') } };
   },
   materials(c, ctx) { return [{ kind: 'judge', title: 'Judge card', task: c.task, code: this.code(ctx), judge: c.judge }]; }
 };

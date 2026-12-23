@@ -39,7 +39,7 @@ You need a Google account and this repository. The free Firebase plan is enough.
 
 ## Limits of the free plan
 
-Firebase allows 50,000 reads and 20,000 writes a day. In the tests, launching a 25-team, 9-puzzle hunt takes about 1,130 writes, and one team that plays it to the end with one mistake at every puzzle uses about 75 writes. The live screens add reads: each time a team moves, every phone and screen in that game reads one record. A 25-team day is far below the limit. For more than about 50 teams on one day, look at **Firestore > Usage** during the game.
+Firebase allows 50,000 reads and 20,000 writes a day. In the tests, launching a 25-team, 9-puzzle hunt takes about 1,130 writes, and one team that plays it to the end with one mistake at every puzzle uses about 75 writes. A phone listens only to its own team, so more teams do not make the others more expensive. The big screen and your own page read one record each time a team moves. A 25-team day is far below the limit. If you plan several big games on one day, look at **Firestore > Usage** once. Each photo from a photo mission takes up to about 300 KB of the free 1 GB, and is deleted together with the game.
 
 ## If something does not work
 

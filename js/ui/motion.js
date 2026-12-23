@@ -13,6 +13,7 @@ const WEATHER = {
   hammer: { n: 30, dot: true, color: 'accent', alpha: [.25, .7], size: [1, 2.6], vx: [-9, 9], vy: [-46, -14], flicker: true },
   hazard: { n: 20, ring: true, color: 'text', alpha: [.1, .24], size: [5, 22], vx: [-5, 5], vy: [-34, -12] },
   ruled: { n: 18, glyph: () => 'abcdefghijklmnoprstuvz&?!'[Math.floor(Math.random() * 25)], color: 'accent', alpha: [.08, .18], size: [16, 34], vx: [-7, 7], vy: [8, 22], spin: true },
+  bend: { n: 20, glyph: () => ['+', '?', '!', '=', 'π', '√', '%', 'A', 'B', '7'][Math.floor(Math.random() * 10)], color: 'text', alpha: [.05, .15], size: [16, 38], vx: [6, 20], vy: [-22, -8], spin: true },
   dunes: { n: 40, dash: true, color: 'text', alpha: [.08, .24], size: [1, 2.2], vx: [28, 90], vy: [-4, 4] }
 };
 export function weather(root, theme) {

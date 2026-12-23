@@ -27,10 +27,10 @@ export default {
     } catch (x) { e.push(x.message); }
     return [...new Set(e)];
   },
-  make(c, { rng }) {
+  make(c, { rng, t }) {
     const v = values(c, rng), a = result(c, v), d = Number(c.decimals) || 0;
     const answers = [normalise(a)]; if (c.unit) answers.push(normalise(a.toFixed(d) + c.unit), normalise(a + c.unit));
-    return { blocks: [{ t: 'text', v: fill(c.text, v) }, ...(d ? [{ t: 'note', v: `Round to ${d} decimal${d > 1 ? 's' : ''}.` }] : [])], answers, shown: a + (c.unit ? ' ' + c.unit : ''),
+    return { blocks: [{ t: 'text', v: fill(c.text, v) }, ...(d ? [{ t: 'note', v: t('Round to {n} decimals.', { n: d }) }] : [])], answers, shown: a + (c.unit ? ' ' + c.unit : ''),
       input: { mode: 'text', number: true, unit: c.unit } };
   }
 };

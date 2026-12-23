@@ -86,3 +86,17 @@ export const TEMPLATES = [
     final: { on: true, place: 'Library exit', riddle: 'A story is over when you walk out of the door.' }
   }
 ];
+TEMPLATES.splice(2, 0, {
+  id: 'first-day', blurb: 'New students find the places they need, meet the people there and finish as a team. Also good for an open day.',
+  title: 'First Day', subject: 'School tour', themeId: 'campus',
+  settings: { teams: 10, teamSize: 4, clock: 'together', limitMin: 40, mixed: true },
+  bonus: { on: true, place: 'Behind the trophy cabinet', minutes: 3 },
+  stops: [
+    { type: 'wordsearch', title: 'What is in your bag?', place: 'Main entrance', riddle: 'Everyone comes through here in the morning, and faster in the afternoon.', cfg: { words: 'PENCIL\nNOTEBOOK\nTIMETABLE\nCHARGER\nWATER\nTEXTBOOK\nCALCULATOR\nSNACK', level: 'easy' } },
+    { type: 'judge', title: 'Say hello', place: 'School office', riddle: 'Lost your card? Late again? The people here know what to do.', cfg: { task: 'Go in politely, say good morning, and introduce every person in your team by name. Ask one question about the school.', judge: 'the person in the office' } },
+    { type: 'coords', title: 'Quiet, please', place: 'Library', riddle: 'The only room where nobody minds if you say nothing.', cfg: { text: 'Welcome to our library\nYou can borrow two books for two weeks\nPlease bring them back so others can read them too\nPhones are fine here if they stay silent\nThe quiet corner is perfect before a test\nAsk us when you cannot find a book\nEvery question is a good question', words: 'BOOK\nQUIET\nREAD\nWEEK\nPHONE' } },
+    { type: 'photo', title: 'Best place for lunch', place: 'Canteen', riddle: 'Follow the smell when the bell rings at noon.', cfg: { task: 'Find the table where your whole team fits. Take a photo of the table with four different things from your bags arranged as a smile.' } },
+    { type: 'order', title: 'Morning routine', cfg: { ask: 'What is the best order for a school morning?', items: 'Wake up when the alarm rings\nEat breakfast\nPack the last book\nLeave the house\nWalk into the first lesson' } }
+  ],
+  final: { on: true, place: 'Your own classroom', riddle: 'You will spend more time here than anywhere else in the building.' }
+});

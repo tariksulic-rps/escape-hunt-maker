@@ -1,7 +1,9 @@
-import { blocks, normalise } from '../core/text.js';
+import { blocks, lines, normalise } from '../core/text.js';
 import { accepted } from './helpers.js';
 const FEED = /^\?\s*(.+?)\s*[:=]\s*(.+)$/;
 export function parse(text) {
+  // two columns pasted from Excel: question <tab> answer
+  if (/\t/.test(text || '')) return lines(text).map(l => l.split('\t').map(x => x.trim())).filter(r => r[0]).map(([q, a = '']) => ({ q, answers: accepted(a), shown: a.split('|')[0].trim(), replies: {} }));
   return blocks(text).map(b => {
     const q = { q: [], answers: [], shown: '', replies: {} };
     for (const l of b) {
@@ -19,7 +21,7 @@ export default {
   fields: [
     { k: 'bank', label: 'Questions and answers', type: 'textarea', rows: 9,
       placeholder: 'What is the capital of Norway?\n= Oslo\n\nWho wrote "Na Drini ćuprija"?\n= Ivo Andrić | Andrić',
-      help: 'Question first, then the answer after =. Use | between answers you also accept. Leave an empty line between questions. Extra: a line like "? Bergen: That is a big city, but not the capital" answers a typical mistake.' },
+      help: 'Question first, then the answer after =. Use | between answers you also accept. Leave an empty line between questions. You can also paste two columns from Excel: question and answer. Extra: a line like "? Bergen: That is a big city, but not the capital" answers a typical mistake.' },
     { k: 'image', label: 'Picture (optional)', type: 'image', help: 'A map, diagram, painting or photo that goes with the question.' }
   ],
   defaults: { bank: '' },

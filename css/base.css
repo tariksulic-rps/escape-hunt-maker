@@ -33,4 +33,6 @@ button, input, textarea, select { font: inherit; color: inherit; } button { curs
 .world[data-pattern=hazard] { --r: 0px; }
 .world[data-pattern=ruled] { --r: 2px; background-image: linear-gradient(rgb(27 38 80 / .1) 1px, transparent 1px); background-size: 100% 28px; }
 .world[data-pattern=dunes] { --r: 10px; background-image: radial-gradient(120% 60px at 50% 100%, rgb(0 0 0 / .13) 98%, transparent), linear-gradient(transparent 70%, rgb(255 138 76 / .12)); }
+/* the diagonal band of the school crest */
+.world[data-pattern=bend] { --r: 6px; background-image: linear-gradient(118deg, transparent 60%, rgb(255 255 255 / .055) 60% 76%, transparent 76%); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

@@ -9,6 +9,7 @@ import { edit } from './edit.js';
 import { print } from './print.js';
 import { test } from './test.js';
 import { game } from './game.js';
+import { certs } from './certs.js';
 
 const root = document.getElementById('app'), api = await backend();
 // The address keeps the current screen (#/edit/...). The one-file preview has no address of its own, so there it is only a variable.
@@ -16,7 +17,7 @@ let here = ''; const hash = () => (SINGLE ? here : location.hash);
 const app = { api, user: null, leave: null, go: to => { if (SINGLE) { here = to; route(); } else if (location.hash === to) route(); else location.hash = to; } };
 if (SINGLE) document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#/"]'); if (a) { e.preventDefault(); app.go(a.getAttribute('href')); } });
 const main = h('main.m-main'), bar = h('header.m-bar');
-const SCREENS = { edit, print, test, game };
+const SCREENS = { edit, print, test, game, certs };
 
 function drawBar() {
   fill(bar, h('a.m-logo', { href: '#/' }, h('span.m-mark', icon('qr', 22)), h('b', 'Escape Hunt Maker'), h('span', SCHOOL)), h('div.m-user', h('button.btn.ghost.small', { onclick: howTo }, icon('help', 18), 'How it works'), DEMO ? h('span.tag', { title: 'Hunts are saved only in this browser' }, SINGLE ? 'Preview' : 'Demo mode') : app.user && [h('span', app.user.name), h('button.btn.ghost.small', { onclick: async () => { await api.signOut(); location.hash = '#/'; location.reload(); } }, 'Sign out')]));

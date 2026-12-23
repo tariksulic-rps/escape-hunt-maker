@@ -9,7 +9,7 @@ Open `js/themes/index.js`, copy one block, change it. It appears everywhere by i
 - `colors`: seven colours and one for mistakes. The test tells you if a pair is hard to read.
 - `fonts`: `display` for titles, `body` for text, `scale` makes titles bigger or smaller. New font files go into `fonts/` and `css/fonts.css`.
 - `pattern`: `scan`, `stars`, `hammer`, `hazard`, `ruled` or `dunes`. A new one is one line in `css/base.css`.
-- `words`: the story and what things are called.
+- `words`: the story and the messages. The Bosnian version goes into `js/themes/bs.js`.
 - `list`: words the puzzles may use as passwords, 4 to 8 letters.
 
 ## Mascots and animations
@@ -35,11 +35,15 @@ Open `js/themes/index.js`, copy one block, change it. It appears everywhere by i
 
 `ctx.rng` gives each **team** something different. `ctx.fixed` is the same for the whole **hunt**: use it for everything that is printed.
 
-Ready-made `blocks`: `text`, `big`, `code`, `note`, `table`, `morse`, `image`. Ready-made `input` modes: `text`, `quiz`, `order`, `match`, `grid`. New ones go into `js/ui/puzzle.js`, new printed sheets into `mat` in `js/maker/print.js`.
+Ready-made `blocks`: `text`, `big`, `code`, `note`, `table`, `morse`, `image`, `say`, `grid`, `words`. Ready-made `input` modes: `text`, `quiz`, `order`, `match`, `grid`, `tiles`, `photo`. New ones go into `js/ui/puzzle.js`, new printed sheets into `mat` in `js/maker/print.js`.
 
 ## A new ready-made hunt
 
 Easiest way: make it in the Maker, press **Save as a file**, and give the file to a colleague, who opens it with **Open a file**. To put it on the first page for everyone, add it to `js/templates/index.js` in the short form used there.
+
+## Another language
+
+All texts for students are in `js/core/lang.js`: the English text is the key, the block `BS` holds the Bosnian one. Add a block for a new language, add it to `LANGS`, and add its themes next to `js/themes/bs.js`. The test finds every missing sentence.
 
 ## Other texts
 

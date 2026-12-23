@@ -51,14 +51,14 @@ service cloud.firestore {
       function playing(tm) {
         let g = hunt();
         return g.status == 'live' && (g.endAt == null || request.time < g.endAt)
-          && (g.clock != 'own' || g.limitMin == 0 || request.time < tm.start + duration.value(g.limitMin, 'm'));
+          && (g.clock != 'own' || g.limitMin == 0 || request.time < tm.start + duration.value(g.limitMin * 60 + g.extraSec, 's'));
       }
 
       // the leaderboard: everybody may see names and progress, never answers
       match /teams/{t} {
         allow read: if signedIn();
         allow create, delete: if isHost();
-        allow update: if isHost() || claims(t) || solves(t) || opens(t) || asksHint(t);
+        allow update: if isHost() || claims(t) || solves(t) || opens(t) || asksHint(t) || findsGold(t) || waves(t);
 
         function changes() { return request.resource.data.diff(resource.data).affectedKeys(); }
         function claims(t) {
@@ -66,7 +66,7 @@ service cloud.firestore {
             && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 30
             && request.resource.data.face is int && request.resource.data.face >= 0 && request.resource.data.face < 50
             && request.resource.data.start == request.time && request.resource.data.last == request.time
-            && hunt().status in ['lobby', 'live'] && mineAfter(t);
+            && hunt().status in ['lobby', 'live', 'paused'] && mineAfter(t);
         }
         function solves(t) {
           let was = resource.data;
@@ -74,10 +74,11 @@ service cloud.firestore {
           let k = was.done;
           let secret = key(t);
           let guess = lastTry(t);
-          return mine(t) && playing(was) && changes().hasOnly(['done', 'open', 'last', 'fin'])
+          return mine(t) && playing(was) && changes().hasOnly(['done', 'open', 'last', 'fin', 'clean', 'miss'])
             && k < secret.total && was.open == k && now.done == k + 1
             && guess.k == k && guess.guess in secret.a[string(k)]
             && now.last == request.time
+            && now.miss == was.miss + guess.n - 1 && now.clean == was.clean + (guess.n == 1 ? 1 : 0)
             && now.open == ((string(k + 1) in secret.g) ? k : k + 1)
             && now.fin == ((k + 1 == secret.total) ? request.time : was.fin);
         }
@@ -92,6 +93,17 @@ service cloud.firestore {
           return mine(t) && playing(was) && changes().hasOnly(['hints'])
             && was.open == was.done && !(was.done in was.hints)
             && request.resource.data.hints == was.hints.concat([was.done]);
+        }
+
+        function findsGold(t) {
+          return mine(t) && playing(resource.data) && changes().hasOnly(['bonus']) && resource.data.bonus == false && request.resource.data.bonus == true
+            && key(t).bonus != '' && getAfter(phone()).data.scan == key(t).bonus;
+        }
+        // tapping the mascot: only before the start or after the finish, and not more than once in 3 seconds
+        function waves(t) {
+          return mine(t) && changes().hasOnly(['wave']) && request.resource.data.wave == request.time
+            && (hunt().status == 'lobby' || resource.data.fin != null)
+            && (resource.data.wave == null || request.time > resource.data.wave + duration.value(3, 's'));
         }
 
         // the team's own puzzles. s = puzzle, w = way to the next QR card, h = hint, p = letter won, r = reply to a guess, c = team code
@@ -155,9 +167,22 @@ service cloud.firestore {
 
       match /log/{id} {
         allow read, delete: if isHost();
-        allow create: if mineAfter(request.resource.data.t) && request.resource.data.at == request.time
+        allow create: if (mineAfter(request.resource.data.t) || isHost()) && request.resource.data.at == request.time
           && request.resource.data.keys().hasOnly(['t', 'what', 'k', 'text', 'at'])
           && request.resource.data.text is string && request.resource.data.text.size() <= 120;
+      }
+      // photos for the teacher. Only the teacher and the team itself can see them.
+      match /photos/{id} {
+        allow read: if isHost() || (signedIn() && exists(phone()) && id.matches(get(phone()).data.t + '_[0-9]+'));
+        allow create, update: if isHost() || sendsPhoto();
+        allow delete: if isHost();
+        function sendsPhoto() {
+          let p = request.resource.data;
+          let tm = team(p.t);
+          return mine(p.t) && playing(tm) && id == p.t + '_' + string(tm.done) && p.k == tm.done && tm.open == tm.done
+            && p.keys().hasOnly(['t', 'k', 'src', 'state', 'at']) && p.state == 'new' && p.at == request.time
+            && p.src is string && p.src.size() < 400000 && p.src.matches('data:image/jpeg;base64,.*');
+        }
       }
       match /feedback/{t} {
         allow read, delete: if isHost();

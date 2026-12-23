@@ -1,5 +1,5 @@
 /* Animations. Everything here stops when a phone or computer asks for reduced motion (see base.css). */
-.weather { position: sticky; top: 0; height: 0; z-index: 0; pointer-events: none; } .weather canvas { position: absolute; left: 0; top: 0; } .tv-app > .weather { position: absolute; inset: 0; height: 100%; } .alive[data-pattern=stars] { background-image: none; } .phone-in { position: relative; z-index: 1; } .tv-app > :not(.weather, .confetti, .tv-banner, .go) { position: relative; z-index: 1; }
+.weather { position: sticky; top: 0; height: 0; z-index: 0; pointer-events: none; } .weather canvas { position: absolute; left: 0; top: 0; } .tv-app > .weather { position: absolute; inset: 0; height: 100%; } .alive[data-pattern=stars] { background-image: none; } .phone-in { position: relative; z-index: 1; } .tv-app > :not(.weather, .confetti, .tv-banner, .go, .tv-veil, .tv-note) { position: relative; z-index: 1; }
 
 /* mascots */
 .face { display: inline-block; width: 40px; height: 40px; flex: none; } .face svg { display: block; width: 100%; height: 100%; overflow: visible; }
