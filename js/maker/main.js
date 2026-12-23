@@ -1,6 +1,7 @@
 // THE MAKER: what teachers use. Screens: home, edit, print, test, game.
 import { backend, DEMO, SINGLE } from '../data/index.js';
 import { h, fill, toast } from '../ui/dom.js';
+import { howTo } from './help.js';
 import { icon } from '../ui/icons.js';
 import { SCHOOL, TEACHER_DOMAIN } from '../config.js';
 import { home } from './home.js';
@@ -18,7 +19,7 @@ const main = h('main.m-main'), bar = h('header.m-bar');
 const SCREENS = { edit, print, test, game };
 
 function drawBar() {
-  fill(bar, h('a.m-logo', { href: '#/' }, h('span.m-mark', icon('qr', 22)), h('b', 'Escape Hunt Maker'), h('span', SCHOOL)), h('div.m-user', DEMO ? h('span.tag', { title: 'Hunts are saved only in this browser' }, SINGLE ? 'Preview' : 'Demo mode') : app.user && [h('span', app.user.name), h('button.btn.ghost.small', { onclick: async () => { await api.signOut(); location.hash = '#/'; location.reload(); } }, 'Sign out')]));
+  fill(bar, h('a.m-logo', { href: '#/' }, h('span.m-mark', icon('qr', 22)), h('b', 'Escape Hunt Maker'), h('span', SCHOOL)), h('div.m-user', h('button.btn.ghost.small', { onclick: howTo }, icon('help', 18), 'How it works'), DEMO ? h('span.tag', { title: 'Hunts are saved only in this browser' }, SINGLE ? 'Preview' : 'Demo mode') : app.user && [h('span', app.user.name), h('button.btn.ghost.small', { onclick: async () => { await api.signOut(); location.hash = '#/'; location.reload(); } }, 'Sign out')]));
 }
 async function route() {
   await app.leave?.(); app.leave = null; document.body.className = 'maker'; document.querySelectorAll('dialog').forEach(d => d.remove());

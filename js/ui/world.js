@@ -21,7 +21,9 @@ export function confetti(root, colors, ms = 3500) {
   })(performance.now());
 }
 // short sounds without any files
-let ac; export function beep(kind) {
-  try { ac ||= new AudioContext(); const seq = { good: [[523, 0], [659, .09], [784, .18]], bad: [[196, 0], [165, .12]], win: [[523, 0], [659, .12], [784, .24], [1047, .4]], tick: [[880, 0]] }[kind] || [];
+let ac, quiet = (() => { try { return localStorage.getItem('hunt.quiet') === '1'; } catch { return false; } })();
+export const isQuiet = () => quiet; export function setQuiet(v) { quiet = v; try { localStorage.setItem('hunt.quiet', v ? '1' : '0'); } catch { /* only for now */ } }
+export function beep(kind) {
+  if (quiet) return; try { ac ||= new AudioContext(); const seq = { good: [[523, 0], [659, .09], [784, .18]], bad: [[196, 0], [165, .12]], win: [[523, 0], [659, .12], [784, .24], [1047, .4]], tick: [[880, 0]] }[kind] || [];
     seq.forEach(([f, t]) => { const o = ac.createOscillator(), v = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(.12, ac.currentTime + t); v.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t + .22); o.connect(v).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .25); }); } catch { /* no sound, no problem */ }
 }

@@ -26,12 +26,14 @@ Press **Print**. You get a checklist, the QR cards and the puzzle sheets. Keep t
 
 1. Hang the cards. Scan one to check it.
 2. Press **Launch**, then **Big screen**, and put that window on the projector.
-3. Teams scan the code on the screen and choose a name.
-4. Press **Start**. (With "Each team on its own" the clock starts when a team joins.)
+3. Teams scan the code on the screen, choose a name and a mascot.
+4. Press **Start**. All screens count 3, 2, 1. (With "Each team on its own" the clock starts when a team joins.)
 5. Watch the race on your page. **Help** shows a team's answer and can open a puzzle or mark it as solved.
 6. Press **End**. The big screen shows the winners.
 
 **Results** shows which puzzle took the longest and how many wrong answers it had. That is what to repeat next lesson.
+
+**Too loud?** Every phone has a sound button at the top.
 
 ## Fair play
 

@@ -70,11 +70,11 @@ export function localBackend({ device = 'me', store = 'escape-hunt-demo' } = {})
 
     // ---- a team's phone ----
     async myTeam(h) { const p = load().hunts[h]?.phones[uid]; return p ? p.t : null; },
-    async claim(h, name, members) {
+    async claim(h, name, members, face = 0) {
       const db = load(), g = game(db, h); if (g.info.status === 'ended') throw new HuntError('over');
       if (teamsOf(g).some(t => t.name.toLowerCase() === name.toLowerCase())) throw new HuntError('nametaken');
       const t = teamsOf(g).find(x => !x.name); if (!t) throw new HuntError('full');
-      Object.assign(t, { name, start: now(), last: now() }); g.phones[uid] = { t: t.slot }; g.crew[t.slot] = { members }; log(g, t.slot, 'join', 0, name); save(db); return t.slot;
+      Object.assign(t, { name, face, start: now(), last: now() }); g.phones[uid] = { t: t.slot }; g.crew[t.slot] = { members }; log(g, t.slot, 'join', 0, name); save(db); return t.slot;
     },
     async join(h, code) {
       const c = readTeamCode(code), db = load(), g = game(db, h); const t = c && g.teams[c.slot];

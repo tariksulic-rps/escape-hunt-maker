@@ -18,9 +18,9 @@ export const fill = (el, ...kids) => { el.replaceChildren(); add(el, kids); retu
 export const $ = (s, r = document) => r.querySelector(s);
 
 let toastBox;
-export function toast(text, kind = '') {
+export function toast(text, kind = '', action) {      // action = ['Undo', function]
   if (!toastBox?.isConnected) document.body.append(toastBox = h('div.toasts', { role: 'status', 'aria-live': 'polite' }));
-  const t = h('div.toast', { class: kind }, text); toastBox.append(t); setTimeout(() => t.remove(), kind === 'bad' ? 6000 : 3200);
+  const t = h('div.toast', { class: kind }, text, action && h('button', { type: 'button', onclick: () => { t.remove(); action[1](); } }, action[0])); toastBox.append(t); setTimeout(() => t.remove(), action || kind === 'bad' ? 7000 : 3200);
 }
 // Our own dialog (browser pop-ups are blocked in some places). Resolves with the value of the pressed button.
 export function dialog({ title, body, buttons = [['OK', true]], wide }) {

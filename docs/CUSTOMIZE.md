@@ -12,6 +12,12 @@ Open `js/themes/index.js`, copy one block, change it. It appears everywhere by i
 - `words`: the story and what things are called.
 - `list`: words the puzzles may use as passwords, 4 to 8 letters.
 
+## Mascots and animations
+
+- Mascots are small drawings in `js/ui/faces.js`. Add new ones at the end of the list.
+- The moving background of each theme is one line in `WEATHER` in `js/ui/motion.js`. All other animations are in that file and in `css/motion.css`.
+- Keep the rules written at the top of `motion.js`: motion answers something that happened, is short, never hides text, and stops when the device asks for less motion.
+
 ## A new kind of puzzle
 
 1. Copy a file in `js/puzzles/`, for example `match.js`.

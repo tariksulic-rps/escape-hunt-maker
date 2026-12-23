@@ -62,8 +62,9 @@ service cloud.firestore {
 
         function changes() { return request.resource.data.diff(resource.data).affectedKeys(); }
         function claims(t) {
-          return signedIn() && changes().hasOnly(['name', 'start', 'last']) && resource.data.name == ''
+          return signedIn() && changes().hasOnly(['name', 'face', 'start', 'last']) && resource.data.name == ''
             && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 30
+            && request.resource.data.face is int && request.resource.data.face >= 0 && request.resource.data.face < 50
             && request.resource.data.start == request.time && request.resource.data.last == request.time
             && hunt().status in ['lobby', 'live'] && mineAfter(t);
         }

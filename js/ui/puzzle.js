@@ -1,6 +1,6 @@
 // Draws one puzzle (blocks + the way to answer). Used by the phone, the maker's preview and the test drive.
 import { h, fill } from './dom.js';
-import { icon } from './icons.js';
+import { slide } from './motion.js';
 
 export function drawBlocks(blocks, { media } = {}) {
   return blocks.map(b => {
@@ -46,8 +46,8 @@ export function answerBox(input, onSend, { used = [], send = 'Check' } = {}) {
   if (mode === 'order') {
     let picked = []; const box = h('div.order');
     const paint = () => {
-      fill(box, h('ol.slots', input.items.map((_, i) => { const it = picked[i]; return h('li', { class: it ? 'full' : '' }, it ? h('button', { type: 'button', onclick: () => { picked.splice(i, 1); paint(); } }, it.text, h('i', 'remove')) : ''); })),
-        h('div.pool', input.items.filter(x => !picked.includes(x)).map(it => h('button.opt', { type: 'button', onclick: () => { picked.push(it); paint(); } }, it.text))));
+      fill(box, h('ol.slots', input.items.map((_, i) => { const it = picked[i]; return h('li', { class: it ? 'full' : '' }, it ? h('button', { type: 'button', 'data-k': it.key, onclick: () => slide(box, () => { picked.splice(i, 1); paint(); }) }, it.text, h('i', 'remove')) : ''); })),
+        h('div.pool', input.items.filter(x => !picked.includes(x)).map(it => h('button.opt', { type: 'button', 'data-k': it.key, onclick: () => slide(box, () => { picked.push(it); paint(); }) }, it.text))));
       btn.disabled = picked.length < input.items.length; btn.textContent = btn.disabled ? 'Tap them in the right order' : 'Check the order';
     };
     body = box; value = () => picked.map(x => x.key).join(''); clear = () => { picked = []; paint(); }; paint();

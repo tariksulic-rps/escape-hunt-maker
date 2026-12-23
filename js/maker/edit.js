@@ -1,7 +1,8 @@
-import { h, fill, toast, dialog, confirmBox, copy } from '../ui/dom.js';
+import { h, fill, toast, dialog, copy } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { dress, contrast } from '../ui/world.js';
 import { drawBlocks, answerBox } from '../ui/puzzle.js';
+import { swap } from '../ui/motion.js';
 import { THEMES, themeById, themeOf } from '../themes/index.js';
 import { PUZZLES, GROUPS, puzzleById } from '../puzzles/index.js';
 import { problems, newStop, stopName } from '../core/design.js';
@@ -72,7 +73,7 @@ export async function edit(app, main, id) {
     return [h('div.form-head', h('i', icon(p.icon, 24)), h('div', h('h2', p.name), h('p.dim', p.blurb)), h('div.row',
       h('button.icon', { 'aria-label': 'Move up', title: 'Move up', disabled: i === 0, onclick: () => move(i, i - 1) }, icon('up')), h('button.icon', { 'aria-label': 'Move down', title: 'Move down', disabled: i === d.stops.length - 1, onclick: () => move(i, i + 1) }, icon('down')),
       h('button.icon', { 'aria-label': 'Copy this puzzle', title: 'Copy this puzzle', disabled: d.stops.length >= LIMITS.stops, onclick: () => { d.stops.splice(i + 1, 0, { ...structuredClone(s), id: randomCode(6), code: randomCode(6) }); at = i + 1; changed(true); } }, icon('copy')),
-      h('button.icon', { 'aria-label': 'Remove this puzzle', title: 'Remove', onclick: async () => { if (await confirmBox('Remove this puzzle?', `"${stopName(s, i)}" and everything you wrote in it will be removed.`, 'Remove', true)) { d.stops.splice(i, 1); at = d.stops.length ? Math.min(i, d.stops.length - 1) : 'look'; changed(true); } } }, icon('trash')))), warn,
+      h('button.icon', { 'aria-label': 'Remove this puzzle', title: 'Remove', onclick: () => { d.stops.splice(i, 1); at = d.stops.length ? Math.min(i, d.stops.length - 1) : 'look'; changed(true); toast(`"${stopName(s, i)}" removed`, '', ['Undo', () => { d.stops.splice(Math.min(i, d.stops.length), 0, s); at = d.stops.indexOf(s); changed(true); }]); } }, icon('trash')))), warn,
       field({ k: 'title', label: 'Title', type: 'text', placeholder: p.name, max: 50 }, s), p.fields.map((f, n) => [field(f, s.cfg), n === 0 && p.ai ? h('button.btn.ghost.small.ai', { type: 'button', onclick: () => fromAi(p, s) }, icon('spark', 18), 'Get ideas from an AI') : null]), qrFields(s),
       h('details', { open: !!(s.story || s.hint) }, h('summary', 'Story and hint'), field({ k: 'story', label: 'Story line (optional)', type: 'textarea', rows: 2, placeholder: 'One sentence that connects this puzzle to your story.' }, s), field({ k: 'hint', label: 'Your own hint', type: 'textarea', rows: 2, placeholder: autoHint(s) || 'No hint for this puzzle yet', help: autoHint(s) ? 'Leave empty to use the ready-made hint shown here.' : 'A team that takes it gets extra minutes. Leave empty for no hint.' }, s))];
   }
@@ -94,7 +95,7 @@ export async function edit(app, main, id) {
     const note = h('p.soft'); const drawContrast = () => { const x = themeOf(d).colors, bad = contrast(x.text, x.panel) < 4.5 ? 'The text is hard to read on the card colour.' : contrast(x.onAccent, x.accent) < 4 ? 'The text on the buttons is hard to read.' : contrast(x.text, x.bg) < 4.5 ? 'The text is hard to read on the background.' : ''; note.textContent = bad; note.hidden = !bad; };
     drawContrast(); const W = [['intro', 'Opening story', 'textarea'], ['finish', 'Big words at the end', 'text'], ['win', 'Message to the winners', 'textarea'], ['gate', 'When the next puzzle is locked', 'text'], ['stop', 'What one puzzle is called', 'text'], ['piece', 'What teams collect', 'text']];
     return [h('div.form-head', h('i', icon('spark', 24)), h('div', h('h2', 'Theme and story'), h('p.dim', 'The theme changes phones, the big screen and the printed cards together.'))), warn,
-      h('div.themes', THEMES.map(x => themeCard(x, x.id === d.themeId, () => { d.themeId = x.id; d.colors = {}; changed(true); }))), field({ k: 'subject', label: 'Subject', type: 'text', placeholder: 'Biology, 3A', max: 40 }, d),
+      h('div.themes', THEMES.map(x => themeCard(x, x.id === d.themeId, () => swap(() => { d.themeId = x.id; d.colors = {}; changed(true); })))), field({ k: 'subject', label: 'Subject', type: 'text', placeholder: 'Biology, 3A', max: 40 }, d),
       h('details', { open: Object.keys(d.colors).length > 0 }, h('summary', 'Change the colours'), h('div.colors', color('bg', 'Background'), color('panel', 'Card'), color('text', 'Text'), color('dim', 'Quiet text'), color('accent', 'Buttons'), color('onAccent', 'Text on buttons'), color('second', 'Highlight')), note, h('button.btn.ghost.small', { type: 'button', onclick: () => { d.colors = {}; changed(true); } }, 'Back to the theme colours')),
       h('details', { open: Object.keys(d.words).length > 0 }, h('summary', 'Change the story and words'), W.map(([k, label, type]) => field({ k, label, type, rows: 2, placeholder: base.words[k] }, d.words)))];
   }

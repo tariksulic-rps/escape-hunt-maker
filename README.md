@@ -17,6 +17,7 @@ It grew out of [LOCKDOWN](https://github.com/tariksulic-rps/it-week-escape-hunt)
 | **Different routes** | Teams start at different places, so they do not queue or follow each other. |
 | **Print page** | Checklist, QR cards and puzzle sheets on A4. The same cards work every time the hunt is launched. |
 | **Live game** | Big screen with the race, page for the teacher (help a team, add time, add teams), results with the hardest puzzle and a file for Excel. |
+| **Animated** | Team mascots that react and race on the big screen, a moving background for each theme, a start countdown, locks that open, a winners' reveal. Switched off when a device asks for reduced motion. |
 | **Try it** | Play your own hunt next to a pretend big screen before anybody else sees it. |
 
 ![Editor](docs/images/editor.png)
@@ -38,6 +39,7 @@ It grew out of [LOCKDOWN](https://github.com/tariksulic-rps/it-week-escape-hunt)
 ## Guides
 
 - [docs/SETUP.md](docs/SETUP.md): connect Firebase and put the site online
+- [docs/HOW-TO.md](docs/HOW-TO.md): six short steps to send to anyone
 - [docs/TEACHERS.md](docs/TEACHERS.md): how to make and run a hunt, one page for colleagues
 - [docs/CUSTOMIZE.md](docs/CUSTOMIZE.md): add a theme, a puzzle type or a ready-made hunt
 
@@ -50,6 +52,7 @@ js/config.js      settings (Firebase, school, who may make hunts)
 js/themes/        themes, only data
 js/puzzles/       one file for each kind of puzzle
 js/templates/     ready-made hunts, only data
+js/ui/            drawing: puzzles, mascots (faces.js), animations (motion.js)
 js/core/          turns a hunt into each team's own version, ranking, answers
 js/data/          the database: local.js (demo) and firebase.js (real), same functions
 js/maker/ play/ tv/   the three pages

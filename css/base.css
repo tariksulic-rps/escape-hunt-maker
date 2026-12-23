@@ -20,7 +20,7 @@ button, input, textarea, select { font: inherit; color: inherit; } button { curs
 .dlg .answer { font-size: 18px; }
 .stack { display: grid; gap: 8px; } .helpbox { background: var(--mint); color: var(--teal); padding: 14px 16px; border-radius: 4px; margin-bottom: 12px; } .stack { margin-top: 14px; }
 .toasts { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: grid; gap: 8px; z-index: 99; width: max-content; max-width: calc(100vw - 24px); }
-.toast { background: var(--teal); color: #fff; padding: 12px 18px; border-radius: 4px; font: 600 15px/1.4 var(--sans); } .toast.bad { background: var(--red); }
+.toast { background: var(--teal); color: #fff; padding: 12px 18px; border-radius: 4px; font: 600 15px/1.4 var(--sans); } .toast button { margin-left: 16px; background: none; border: 0; border-bottom: 2px solid; color: #ffd9cf; font-weight: 700; padding: 6px 2px; } .toast.bad { background: var(--red); }
 .scanner { position: relative; aspect-ratio: 1; overflow: hidden; background: #000; border-radius: 4px; } .scanner video { width: 100%; height: 100%; object-fit: cover; } .aim { position: absolute; inset: 18%; border: 4px solid #fff; border-radius: 12px; }
 .confetti { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
 
@@ -33,4 +33,4 @@ button, input, textarea, select { font: inherit; color: inherit; } button { curs
 .world[data-pattern=hazard] { --r: 0px; }
 .world[data-pattern=ruled] { --r: 2px; background-image: linear-gradient(rgb(27 38 80 / .1) 1px, transparent 1px); background-size: 100% 28px; }
 .world[data-pattern=dunes] { --r: 10px; background-image: radial-gradient(120% 60px at 50% 100%, rgb(0 0 0 / .13) 98%, transparent), linear-gradient(transparent 70%, rgb(255 138 76 / .12)); }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

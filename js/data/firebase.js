@@ -100,13 +100,13 @@ export function firebaseBackend(F) {      // F = the Firebase library (vendor/fi
     async getMedia(h, m) { return (await data('hunts', h, 'media', m))?.src || null; },
 
     async myTeam(h) { const p = await data('hunts', h, 'phones', user.uid); return p ? Number(p.t) : null; },
-    async claim(h, name, members) {
+    async claim(h, name, members, face = 0) {
       for (let i = 0; i < 6; i++) {
         const teams = (await all('hunts', h, 'teams')).map(x => x.data()).sort((a, b) => a.slot - b.slot);
         if (teams.some(t => t.name.toLowerCase() === name.toLowerCase())) throw new HuntError('nametaken');
         const free = teams.filter(t => !t.name); if (!free.length) throw new HuntError('full');
         const t = free[Math.min(free.length - 1, i ? Math.floor(Math.random() * 6) : 0)].slot, b = F.writeBatch(db);     // two teams may grab the same place: then try another
-        b.update(d('hunts', h, 'teams', t), { name, start: stamp(), last: stamp() });
+        b.update(d('hunts', h, 'teams', t), { name, face, start: stamp(), last: stamp() });
         b.set(d('hunts', h, 'phones', user.uid), { t: String(t), at: stamp() });
         b.set(d('hunts', h, 'crew', t), { members }); logTo(b, h, t, 'join', 0, name);
         try { await b.commit(); return t; } catch (e) { if (!denied(e)) throw e; const g = await api.getGame(h); if (!g || g.status === 'ended') throw new HuntError('over'); }

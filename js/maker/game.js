@@ -1,6 +1,7 @@
 // RUNNING A GAME: start, watch, help teams, and read the results afterwards.
 import { h, fill, toast, confirmBox, dialog, copy, download } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
+import { face } from '../ui/faces.js';
 import { qrSvg } from '../core/qr.js';
 import { links } from '../data/index.js';
 import { ranking, usedMs } from '../core/build.js';
@@ -33,7 +34,7 @@ export async function game(app, main, id) {
 
   function race() {
     const list = [...ranking(G, T), ...T.filter(t => t.name && t.hidden)], free = T.filter(t => !t.name).length;
-    fill(body, h('div.g-grid', h('section', list.length ? h('table.teams', h('thead', h('tr', ['', 'Team', 'Progress', 'Time', ''].map(x => h('th', x)))), h('tbody', list.map((t, i) => h('tr', { class: t.hidden ? 'off' : '' }, h('td', t.hidden ? '' : i + 1), h('td', h('b', t.name), h('small', (X?.crew?.[t.slot]?.members || []).join(', '))),
+    fill(body, h('div.g-grid', h('section', list.length ? h('table.teams', h('thead', h('tr', ['', 'Team', 'Progress', 'Time', ''].map(x => h('th', x)))), h('tbody', list.map((t, i) => h('tr', { class: t.hidden ? 'off' : '' }, h('td', t.hidden ? '' : i + 1), h('td.who', face(t.face), h('div', h('b', t.name), h('small', (X?.crew?.[t.slot]?.members || []).join(', ')))),
       h('td', h('div.bar', { title: `${t.done} of ${G.total}` }, Array.from({ length: G.total }, (_, k) => h('i', { class: k < t.done ? 'on' : k === t.done && t.open >= t.done ? 'cur' : '' }))), h('small', t.fin ? 'Finished' : where(t))), h('td', h('span.t-time', { 'data-slot': t.slot }, duration(usedMs(G, t, api.now()))), t.hints.length ? h('small', plural(t.hints.length, 'hint')) : null), h('td.right', h('button.btn.ghost.small', { onclick: () => help(t) }, 'Help')))))) : h('div.empty.small', h('h2', 'No teams yet'), h('p', 'Open the big screen, or let teams scan the code here.'))),
       h('aside.g-join', qrSvg(links.play(id)), h('p.g-code', id), h('p.dim', `${free} of ${plural(T.length, 'place')} free`), h('button.btn.ghost.small', { onclick: () => copy(links.play(id), 'Link copied') }, icon('copy', 18), 'Copy the link'), h('button.btn.ghost.small', { onclick: run(async () => { await api.addTeams(id, 3); await load(); }, '3 places added') }, icon('plus', 18), 'Add 3 places'))));
   }
